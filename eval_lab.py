@@ -38,7 +38,7 @@ def public_read(value):
     raise ValueError('重新導向次數過多，請貼最後的公開網址')
 def pdf_read(raw):
     try:from pypdf import PdfReader
-    except ImportError:raise ValueError('請先在終端機執行 python3 -m pip install pypdf，或用課程網站匯入 PDF，再把卡片帶回實驗室。')
+    except ImportError:raise ValueError('請先在終端機執行 python3 -m pip install pypdf，或用課程網站匯入 PDF，再把卡片帶回學習工具。')
     pdf=PdfReader(io.BytesIO(raw))
     need(not pdf.is_encrypted and len(pdf.pages)<=500,'請使用未加密、500 頁以內的 PDF')
     return [['PDF 第 '+str(i)+' 頁',p.extract_text() or ''] for i,p in enumerate(pdf.pages,1)]
@@ -173,11 +173,11 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:out='停止｜'+str(exc)[:400]
         log.append(f'本次耗時 {time.monotonic()-start:.1f} 秒')
         self.send(json.dumps(dict(answer=out,trace=log)))
-PAGE=r"""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>地端 AI 實驗室</title>
+PAGE=r"""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>地端 AI 學習工具</title>
 <style>
 body{font:16px/1.7 system-ui;color:#132e48;background:#f0f4f7;margin:3% auto;max-width:1150px;padding:0 15px}main{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}section,details{background:white;border:1px solid #d3e1ec;border-radius:14px;padding:18px;margin-bottom:15px;min-width:0}summary,h2{font-weight:750;font-size:19px;cursor:pointer}h2{margin:0}button,select,input,textarea{font:inherit;box-sizing:border-box;max-width:100%;border:1px solid #becedb;border-radius:8px;padding:6px 9px;margin:5px 2px;color:inherit;background:white}textarea,input[type=text]{width:99%}button{color:#03695e;cursor:pointer;font-weight:650}button:hover{background:#ebf6f4}#go{background:#07675c;color:white;padding:10px 28px}button:disabled{opacity:.45}pre,article{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef6fa;border-radius:8px;font:inherit;padding:12px}article{margin:8px 0}small{color:#456382}div{min-width:0}#state{color:#a44512} @media(max-width:790px){main{display:block}}.kb{font-size:15px;overflow-wrap:anywhere}.kb summary{font-size:18px;color:#006b64}.kb p{margin:10px 0}.kb label{display:block;font-weight:650}.kb input:not([type=checkbox]),.kb textarea{box-sizing:border-box;display:block;width:100%;margin:6px 0;background:#f5f9fc}.kb button{font-weight:600;font-size:14px}.kb .primary,.kb .chosen{background:#046c61;color:white}.kb .options{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:12px 0}.kb .options input[type=search]{width:min(100%,230px)}.kb article{padding:14px;border-radius:10px;margin:10px 0;background:#f0f6f9;white-space:pre-wrap;overflow-wrap:anywhere}.kb #drafts,.kb #mine,#cards{max-height:430px;overflow:auto}.kb #impMsg{white-space:pre-line;color:#8e4405;display:block}.kb input[type=checkbox]{width:18px;height:18px;vertical-align:middle}.kb textarea{font-size:15px;line-height:1.6}.kb [hidden]{display:none!important}.kb input[type=file]{padding:10px;border:1px dashed #618c9d}.kb hr{border:none;border-top:1px solid #d1dfe6;margin:20px 0}.kb .sub{color:#476279;font-size:14px}
 </style>
-<small>LOCAL LAB　/　127.0.0.1　　僅限公開與合成資料</small><h1>地端 AI 實驗室</h1>
+<small>LOCAL LAB　/　127.0.0.1　　僅限公開與合成資料</small><h1>地端 AI 學習工具</h1>
 <details class="card kb" id="bring"><summary>匯入我的文件　／　檔案、連結或文字</summary>
 <p class="muted">只用可公開的內容。文件在本機處理，確認入庫後以明文保存在這個瀏覽器。連結會向原網站讀取內容，不會將文件上傳至 GitHub。</p>
 <div class="options"><button id="bf">選擇檔案</button><button id="bu">貼上連結</button><button id="bt">貼上文字</button></div>
@@ -204,7 +204,7 @@ body{font:16px/1.7 system-ui;color:#132e48;background:#f0f4f7;margin:3% auto;max
 <div><details open><summary>技能編輯器</summary><input id="name" type="text" value="source-brief" maxlength="64"><input id="desc" type="text" value="用於文件查證與摘要" maxlength="250"><textarea id="body" rows="4" maxlength="1100">依序列出有據事實、原文位置及待確認事項。查證時每個主張都附卡號。不可把計畫寫成成果。</textarea>
 <button id="skillout">下載 SKILL.md</button><br>讀入本課格式<input id="skillin" type="file" accept=".md,.txt"><small>切換或重整前請自行下載保存。不載入腳本或外部連結。</small></details>
 <details open><summary id="ct">資料卡</summary><small>限 500 張，每卡 600 字。本機瀏覽器明文保存，刪除或排序後卡號會變。請另存備份。</small>
-<input id="src" type="text" placeholder="來源、版本與頁次" maxlength="110"><textarea id="txt" maxlength="600" rows="3" placeholder="已核對的內容"></textarea><button id="add">新增卡片</button><button id="backup">備份卡片</button><br><button id="combine">合併匯入卡片</button><input type="file" id="pack" accept=".json" hidden><button id="sample">加入國防範例</button><br>還原卡片（取代現有）<input type="file" accept=".json" id="restore">
+<input id="src" type="text" placeholder="來源、版本與頁次" maxlength="110"><textarea id="txt" maxlength="600" rows="3" placeholder="已核對的內容"></textarea><button id="add">新增卡片</button><button id="backup">備份卡片</button><br><button id="combine">合併匯入卡片</button><input type="file" id="pack" accept=".json" hidden><button id="sample">加入辦公範例</button><br>還原卡片（取代現有）<input type="file" accept=".json" id="restore">
 <div id="cards"></div></details></div></main>
 <script>
 const $=id=>document.getElementById(id),val=id=>$(id).value.trim(),show=(id,t)=>$(id).textContent=t
@@ -224,10 +224,10 @@ function appendCards(items){let old=cards.length;cards=mergeKB(cards,items,'loca
 $('combine').onclick=()=>$('pack').click()
 $('pack').onchange=async e=>{try{
  let data=JSON.parse(await e.target.files[0].text())
- ensure(Array.isArray(data)&&data.length<=500&&data.every(c=>Array.isArray(c)&&c.length===2&&c.every(s=>typeof s==='string'&&s.trim()&&s.length<=600)),'請選課程或實驗室匯出的卡片 JSON')
+ ensure(Array.isArray(data)&&data.length<=500&&data.every(c=>Array.isArray(c)&&c.length===2&&c.every(s=>typeof s==='string'&&s.trim()&&s.length<=600)),'請選課程或學習工具匯出的卡片 JSON')
  alert('已新增 '+appendCards(data)+' 張')
 }catch(err){alert(err.message)}finally{e.target.value=''}}
-$('sample').onclick=()=>{try{alert('已新增 '+appendCards([["法30 · 國防法第 30 條／國防報告書", "國防部定期提出國防報告書，範圍涉及國防政策、資源運用及全民國防等。政策有重大改變時要適時提出。本條沒有列出固定月數。"], ["法31 · 國防法第 31 條第 4 項／四年期國防總檢討 QDR", "每任總統就職後的十個月是提出期限，國防部須在期限內向立法院公開提出四年期國防總檢討。"], ["創新 · 114 年四年期國防總檢討 QDR／要旨「引進創新技術應用」第 2 點", "國防部把人工智慧（AI）列為擬引進的技術，並提出參考歐美經驗、逐步建置軍用 AI 法規與倫理規範的方向。"], ["人才 · 114 年四年期國防總檢討 QDR／要旨「專業人才培育與留用」第 2 點", "人才培育部分提及研擬開設人工智慧（AI）等領域的課程。這段沒有提供實際開課日期、班次或結訓人數。"], ["教育 · 全民國防教育法第 5 條／教育範圍", "涵蓋校園、政府機關及機構的在職教育、社會教育，以及國防文物的保存與教育推廣。"], ["出版 · 國防部／114 年國防報告書專區", "國防部專區列出民國 114 年國防報告書的中文與英文下載項目。這個目錄可以查版本與語言，無法單憑目錄確認內文主張。"]])+' 張')}catch(e){alert(e.message)}}
+$('sample').onclick=()=>{try{alert('已新增 '+appendCards([["會議紀錄／第 1 項", "小安負責整理清單，交付日期下次會議確認。"], ["會議紀錄／第 2 項", "有人提議採購投影機，尚未表決。小林負責查報價。"], ["創新／年度計畫第 2 節", "年度計畫提出逐步建立 AI 倫理規範。"], ["人才／年度計畫第 3 節", "人才培育規劃研擬開設 AI 課程，開課日期、班次及結訓人數未列。"], ["場地管理／舊版 v1", "舊版 v1 規定場地借用需提前 3 天申請，已由新版取代。"], ["場地管理／新版 v2", "新版 v2 規定場地借用需提前 5 天申請。"]])+' 張')}catch(e){alert(e.message)}}
 function skill(){let n=val('name');if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n)||n.length>64||!val('desc')||!val('body'))throw Error('名稱請用小寫英文、數字與單一連字號，描述與正文必填');return '---\nname: '+n+'\ndescription: '+JSON.stringify(val('desc'))+'\n---\n'+val('body')+'\n'}
 $('skillout').onclick=()=>{try{download('SKILL.md',skill())}catch(e){alert(e.message)}}
 $('skillin').onchange=async e=>{try{let t=(await e.target.files[0].text()).replace(/\r/g,''),m=t.match(/^---\nname: (.+)\ndescription: (.+)\n---\n([\s\S]+)$/);if(!m||t.length>1600)throw Error();$('name').value=m[1];$('desc').value=m[2].startsWith('"')?JSON.parse(m[2]):m[2];$('body').value=m[3];skill()}catch{alert('請選本課匯出的 SKILL.md')}e.target.value=''}
@@ -240,7 +240,7 @@ try{
 let img=$('img').files[0],d={mode,q:val('q'),k:val('k'),limit:val('limit'),cards,skill:!check&&$('use').checked?skill():''}
 if(mode==='看圖'){if(!img||img.size>4000000)throw Error('需要 4 MB 內 PNG 或 JPEG');d.image=await new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(img)})}
 let snap=JSON.stringify({...d,image:d.image?img.name:'',cards:undefined},null,2)
-let r=await fetch('/task',{method:'POST',headers:{'X-Lab':'1','Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error('請從本機網址開啟實驗室');let x=await r.json()
+let r=await fetch('/task',{method:'POST',headers:{'X-Lab':'1','Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error('請從本機網址開啟學習工具');let x=await r.json()
 if(check){$('models').hidden=false;show('models',x.answer)}else{show('answer',x.answer);show('trace',x.trace.join('\n\n'));last=new Date().toLocaleString()+'\n'+snap+'\n'+x.answer+'\n'+x.trace.join('\n')}
 show('state','已回傳，請檢查結果')
 }catch(e){show('state','請確認本機服務。'+e.message);if(!check)show('answer','未完成')}finally{$('go').disabled=$('check').disabled=$('export').disabled=false}}
@@ -363,7 +363,7 @@ $('scan').onclick=async()=>{
  ensure(pending.length,'沒有擷取到文字。掃描頁請先做 OCR，或貼上內文。')
  if(skips.length)warnings.push('略過 '+skips.length+' 個沒有文字的頁面，請核對原檔。')
  pending.forEach(([a,b])=>draft(a,b))
- }catch(e){warnings.push((name||'資料')+' — '+e.message+(method=='u'?'。若原站限制跨站讀取，請用本機實驗室貼上連結，或下載後匯入。':''))}
+ }catch(e){warnings.push((name||'資料')+' — '+e.message+(method=='u'?'。若原站限制跨站讀取，請用本機學習工具貼上連結，或下載後匯入。':''))}
  }
  }catch(e){warnings.push(e.message)}
  finally{busy=false;ids.forEach(id=>$(id).disabled=false);imp(warnings.join('\n')+(queue.length?'\n預覽完成，尚未入庫。請逐段確認，最多共存 500 張。':''));$('pending').hidden=!queue.length;totals()}
@@ -387,7 +387,7 @@ function mergeKB(prev,items,key){
 """
 if __name__=='__main__':
     with ThreadingHTTPServer((HOST,PORT),Handler) as httpd:
-        print('地端 AI 實驗室',URL,'｜按 Control+C 結束')
+        print('地端 AI 學習工具',URL,'｜按 Control+C 結束')
         threading.Timer(.4,webbrowser.open,args=(URL,)).start()
         try:httpd.serve_forever()
         except KeyboardInterrupt:pass
